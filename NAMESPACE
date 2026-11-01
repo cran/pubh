@@ -26,7 +26,6 @@ importFrom("survival", "strata")
 importFrom("performance", "r2")
 importFrom("Epi", "ci.lin")
 importFrom("car", "Anova")
-importFrom("epitools", "oddsratio", "epitable")
 importFrom("jtools", "summ")
 
 export(bar_error)

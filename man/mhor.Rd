@@ -23,21 +23,7 @@ Odds ratios with 95% confidence intervals on the effect of \code{exposure} on
 pooled odds ratio. The test for effect modification (test for interaction) is also displayed.
 }
 \examples{
-data(oswego, package = "epitools")
-require(dplyr, quietly = TRUE)
-require(sjlabelled, quietly = TRUE)
-oswego <- oswego |>
-  mutate(
-    ill = factor(ill, labels = c("No", "Yes")),
-    sex = factor(sex, labels = c("Female", "Male")),
-    chocolate.ice.cream = factor(chocolate.ice.cream, labels = c("No", "Yes"))
-  ) |>
-  var_labels(
-    ill = "Developed illness",
-    sex = "Sex",
-    chocolate.ice.cream = "Consumed chocolate ice cream"
-  )
+data(Vanderpump)
 
-oswego |>
-  mhor(ill ~ sex / chocolate.ice.cream)
+mhor(vstatus ~ agegrp / smoker, data = Vanderpump)
 }

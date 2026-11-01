@@ -412,26 +412,25 @@ gen_bst_df <- function (object = NULL, formula = NULL, data = NULL, stat = "mean
 #'   effect_plot(x = Cohort, y = Mean)
 #' @export
 effect_plot <- function(
-  data, x, y, orientation = "x"
+    data, x, y, orientation = "x"
 ){
   if(orientation == "x"){
     ggplot2::ggplot(
       data=data, ggplot2::aes(x={{x}}, y={{y}})
     ) +
-    ggplot2::geom_errorbar(
-      ggplot2::aes(ymin = data[["CI_low"]], ymax = data[["CI_high"]]),
-      width = 0.2
-    ) +
-    ggplot2::geom_point()
+      ggplot2::geom_errorbar(
+        ggplot2::aes(ymin = data[["CI_low"]], ymax = data[["CI_high"]]),
+        width = 0.2
+      ) +
+      ggplot2::geom_point()
   } else {
     ggplot2::ggplot(
       data=data, ggplot2::aes(x={{x}}, y={{y}})
     ) +
-    ggplot2::geom_errorbar(
-      ggplot2::aes(xmin = data[["CI_low"]], xmax = data[["CI_high"]]),
-      width = 0.2
-    ) +
-    ggplot2::geom_point()
+      ggplot2::geom_errorbar(
+        ggplot2::aes(xmin = data[["CI_low"]], xmax = data[["CI_high"]]),
+        width = 0.2
+      ) +
+      ggplot2::geom_point()
   }
-
 }

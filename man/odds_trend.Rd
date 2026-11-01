@@ -2,9 +2,9 @@
 % Please edit documentation in R/epi_functions.R
 \name{odds_trend}
 \alias{odds_trend}
-\title{Function to calculate OR using Wald CI, and plot trend.}
+\title{Function to calculate OR and plot trend.}
 \usage{
-odds_trend(data, x, y, method = "wald", ...)
+odds_trend(data, x, y)
 }
 \arguments{
 \item{data}{A data frame.}
@@ -12,22 +12,17 @@ odds_trend(data, x, y, method = "wald", ...)
 \item{x}{A variable in the data frame.}
 
 \item{y}{A variable in the data frame.}
-
-\item{method}{Method for calculating confidence interval around odds ratio.}
-
-\item{...}{Passes optional arguments to \code{oddsratio}.}
 }
 \value{
 A data frame.
 }
 \description{
-\code{odds_trend} calculates the odds ratio with confidence intervals (Wald) for different levels.
+\code{odds_trend} calculates the odds ratio with confidence intervals for different levels
 (three or more) of the exposure variable.
 }
 \details{
-\code{odds_trend} is a wrap function that calls \code{oddsratio} from package \code{epitools}.
-
-Additional methods for confidence intervals include: \code{"midp"}, \code{"fisher"}, and \code{"small"}.
+\code{odds_trend} fits a linear logistic model to calculate the odds ratios for all levels
+of a categorical variable (the exposure).
 }
 \examples{
 ## A cross-sectional study looked at the association between obesity and a biopsy resulting
@@ -54,8 +49,5 @@ breast |>
 
 breast |>
   odds_trend(x = Weight, y = Biopsy) |>
-  effect_plot(x = OR, y = Exposure)
-}
-\seealso{
-\code{\link[epitools]{oddsratio}}.
+  effect_plot(x = Exposure, y = OR)
 }

@@ -51,23 +51,9 @@ expand_df <- function(aggregate.data, index.var = "Freq", retain.freq = FALSE) {
 #'   \code{outcome} by levels of \code{stratum}. The Mantel-Haenszel pooled OR and the test
 #'   for effect modification is also reported.
 #' @examples
-#' data(oswego, package = "epitools")
-#' require(dplyr, quietly = TRUE)
-#' require(sjlabelled, quietly = TRUE)
-#' oswego <- oswego |>
-#'   mutate(
-#'     ill = factor(ill, labels = c("No", "Yes")),
-#'     sex = factor(sex, labels = c("Female", "Male")),
-#'     chocolate.ice.cream = factor(chocolate.ice.cream, labels = c("No", "Yes"))
-#'   ) |>
-#'   var_labels(
-#'     ill = "Developed illness",
-#'     sex = "Sex",
-#'     chocolate.ice.cream = "Consumed chocolate ice cream"
-#'   )
+#' data(Vanderpump)
 #'
-#' oswego |>
-#'   mhor(ill ~ sex / chocolate.ice.cream)
+#' mhor(vstatus ~ agegrp / smoker, data = Vanderpump)
 #' @export
 mhor <- function(object = NULL, formula = NULL, data = NULL) {
   if (inherits(object, "formula")) {
@@ -136,19 +122,16 @@ prop_or <- function(p2, or) {
   por
 }
 
-#' Function to calculate OR using Wald CI, and plot trend.
+#' Function to calculate OR and plot trend.
 #'
-#' \code{odds_trend} calculates the odds ratio with confidence intervals (Wald) for different levels.
+#' \code{odds_trend} calculates the odds ratio with confidence intervals for different levels
 #' (three or more) of the exposure variable.
-#' @details \code{odds_trend} is a wrap function that calls \code{oddsratio} from package \code{epitools}.
+#' @details \code{odds_trend} fits a linear logistic model to calculate the odds ratios for all levels
+#' of a categorical variable (the exposure).
 #' @param data A data frame.
 #' @param x A variable in the data frame.
 #' @param y A variable in the data frame.
-#' @param method Method for calculating confidence interval around odds ratio.
-#' @param ... Passes optional arguments to \code{oddsratio}.
-#' @details Additional methods for confidence intervals include: \code{"midp"}, \code{"fisher"}, and \code{"small"}.
 #' @return A data frame.
-#' @seealso \code{\link[epitools]{oddsratio}}.
 #' @examples
 #' ## A cross-sectional study looked at the association between obesity and a biopsy resulting
 #' ## from mammography screening.
@@ -174,26 +157,20 @@ prop_or <- function(p2, or) {
 #'
 #' breast |>
 #'   odds_trend(x = Weight, y = Biopsy) |>
-#'   effect_plot(x = OR, y = Exposure)
+#'   effect_plot(x = Exposure, y = OR)
 #' @export
 odds_trend <- function(
-    data, x, y,
-    method = "wald", ...
+    data, x, y
 ) {
   exposure <- data[[deparse(substitute(x))]]
   outcome <- data[[deparse(substitute(y))]]
-  orwald <- epitools::oddsratio(exposure, outcome, method = method, ...)
-  n <- nrow(orwald$measure)
-  or.df <- data.frame(
-    x = 1:n, round(orwald$measure, 2),
-    round_pval(orwald$p.value[, 3]),
-    round_pval(orwald$p.value[, 2])
-  )
-  names(or.df)[5:6] <- c("chi.square", "fisher.exact")
-  names(or.df)[1:2] <- c("Exposure", "OR")
-  names(or.df)[3:4] <- c("CI_low", "CI_high")
-  nam <- row.names(or.df)
-  or.df$Exposure <- factor(or.df$Exposure, labels = nam)
-  or.df <- data.frame(or.df, row.names = NULL)
-  or.df
+
+  model <- glm(outcome ~ exposure, binomial)
+
+  or_df <- glm_coef(model, type="ext")
+  lev <- levels(exposure)
+  or_df[, 1] <- factor(lev, levels=lev, ordered=TRUE)
+  names(or_df)[1:2] <- c("Exposure", "OR")
+  or_df[1, 2:6] <- c(1.00, NA, NA, NA, NA)
+  or_df
 }

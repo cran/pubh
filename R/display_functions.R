@@ -137,7 +137,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       coeff_ci <- round(data.frame(coeff, int.low, int.up, coeff.error), digits)
       coeff.df <- data.frame(coeff_ci, pval)
       names(coeff.df) <- c(
-        "Ordinal OR", "Lower CI", "Upper CI", "Std. Error",
+        "Ordinal OR", "CI_low", "CI_high", "Std. Error",
         "Pr(>|Z|)"
       )
     }
@@ -191,8 +191,8 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
         df <- data.frame(df, pval)
         colnames(df) <- c(
           "Multinomial OR", paste("lower", 100 - 100 * alpha,
-            "ci",
-            sep = ""
+                                  "ci",
+                                  sep = ""
           ), paste("upper", 100 - 100 * alpha, "ci", sep = ""),
           "z value", "Pr(>|z|)"
         )
@@ -225,7 +225,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- round(data.frame(estim, low, up, stats), digits)
       out.df <- data.frame(out.df, round_pval(mod[, 5]))
       names(out.df) <- c(
-        "Coeff", "Lower CI", "Upper CI", "SE", "DF", "t value",
+        "Coeff", "CI_low", "CI_high", "SE", "DF", "t value",
         "Pr(>|t|)"
       )
     }
@@ -253,7 +253,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- round(data.frame(estim, low, up, stats), digits)
       out.df <- data.frame(out.df, round_pval(mod[, 6]))
       names(out.df) <- c(
-        "Coeff", "Lower CI", "Upper CI", "SE", "t value", "DF",
+        "Coeff", "CI_low", "CI_high", "SE", "t value", "DF",
         "Pr(>|t|)"
       )
     }
@@ -279,7 +279,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       cis <- data.frame(OR, mod.coef[, 2], or.low, or.up)
       cis <- round(cis, digits)
       out.df <- data.frame(cis, round_pval(mod.coef[, 5]))
-      colnames(out.df) <- c("OR", "Std. Error", "Lower CI", "Upper CI", "Pr(>|z|)")
+      colnames(out.df) <- c("OR", "Std. Error", "CI_low", "CI_high", "Pr(>|z|)")
     }
     if (is.null(labels)) {
       rownames(out.df) <- rownames(out.df)
@@ -315,8 +315,8 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
       out.df <- out.df[-1, ]
       colnames(out.df) <- c(
-        "Survival time ratio", "Std. Error", "Lower CI",
-        "Upper CI", "Pr(>|z|)"
+        "Survival time ratio", "Std. Error", "CI_low",
+        "CI_high", "Pr(>|z|)"
       )
     }
     if (is.null(labels)) {
@@ -343,7 +343,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       cis <- round(cis, digits)
       out.df <- data.frame(cis, round_pval(mod.coef[, 5]))
       colnames(out.df) <- c(
-        "Hazard ratio", "Std. Error", "Lower CI", "Upper CI",
+        "Hazard ratio", "Std. Error", "CI_low", "CI_high",
         "Pr(>|z|)"
       )
     }
@@ -354,7 +354,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
     }
     tibble::rownames_to_column(out.df, var = "Parameter")
   } else if (class(model)[1] == "gee" & (family(model)$family == "binomial" | family(model)$family ==
-    "poisson") | family(model)$family == "quasi") {
+                                         "poisson") | family(model)$family == "quasi") {
     mod <- mod$coefficients
     n <- nrow(mod)
     estim <- mod[, 1]
@@ -383,7 +383,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- round(data.frame(estim, coeff, low, up, segee), digits)
       out.df <- data.frame(out.df, round_pval(pvals))
       names(out.df) <- c(
-        "Coeff", "Exp(Coeff)", "Lower CI", "Upper CI", "SE",
+        "Coeff", "Exp(Coeff)", "CI_low", "CI_high", "SE",
         "Pr(>|z|)"
       )
     }
@@ -417,7 +417,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
     } else {
       out.df <- round(data.frame(estim, low, up, segee), digits)
       out.df <- data.frame(out.df, round_pval(pvals))
-      names(out.df) <- c("Coeff", "Lower CI", "Upper CI", "SE", "Pr(>|z|)")
+      names(out.df) <- c("Coeff", "CI_low", "CI_high", "SE", "Pr(>|z|)")
     }
     if (is.null(labels)) {
       rownames(out.df) <- rownames(out.df)
@@ -426,7 +426,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
     }
     tibble::rownames_to_column(out.df, var = "Parameter")
   } else if (class(model)[1] == "glmerMod" & (family(model)$family == "binomial" |
-    family(model)$family == "poisson")) {
+                                              family(model)$family == "poisson")) {
     mod <- mod$coefficients
     n <- nrow(mod)
     estim <- mod[, 1]
@@ -448,7 +448,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- round(data.frame(estim, coeff, low, up, stats), digits)
       out.df <- data.frame(out.df, round_pval(mod[, 4]))
       names(out.df) <- c(
-        "Coeff", "Exp(Coeff)", "Lower CI", "Upper CI", "SE",
+        "Coeff", "Exp(Coeff)", "CI_low", "CI_high", "SE",
         "z value", "Pr(>|z|)"
       )
     }
@@ -476,7 +476,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
       out.df <- round(data.frame(estim, low, up, stats), digits)
       out.df <- data.frame(out.df, round_pval(mod[, 4]))
       names(out.df) <- c(
-        "Coeff", "Lower CI", "Upper CI", "SE", "z value",
+        "Coeff", "CI_low", "CI_high", "SE", "z value",
         "Pr(>|z|)"
       )
     }
@@ -488,11 +488,11 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
     tibble::rownames_to_column(out.df, var = "Parameter")
   } else {
     if (class(model)[1] != "glm" & class(model)[1] != "negbin" & class(model)[1] !=
-      "lm" & class(model)[1] != "lmerMod") {
+        "lm" & class(model)[1] != "lmerMod") {
       stop("Object's class or family error not supported.")
     }
     if (class(model)[1] == "glm" | class(model)[1] == "negbin" |
-      class(model)[1] == "lm") {
+        class(model)[1] == "lm") {
       tcrit <- qt((1 + conf.int) / 2, df.residual(model))
       hc <- sandwich::vcovHC(model)
       ct <- lmtest::coeftest(model, vcov = hc)
@@ -524,24 +524,24 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
         cis <- round(data.frame(OR, mod.coef[, 2], or.low, or.up), digits)
         out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
         colnames(out.df) <- c(
-          "Odds ratio", "Std. Error", "Lower CI", "Upper CI",
+          "Odds ratio", "Std. Error", "CI_low", "CI_high",
           "Pr(>|z|)"
         )
       }
       if ((family(model)$family == "poisson" |
-        class(model)[1] == "negbin" |
-        family(model)$family == "quasipoisson") & type == "cond") {
+           class(model)[1] == "negbin" |
+           family(model)$family == "quasipoisson") & type == "cond") {
         cis <- data.frame(or_ci)
         out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
         colnames(out.df) <- c("Rate ratio", "Pr(>|z|)")
       }
       if ((family(model)$family == "poisson" |
-        class(model)[1] == "negbin" |
-        family(model)$family == "quasipoisson") & type == "ext") {
+           class(model)[1] == "negbin" |
+           family(model)$family == "quasipoisson") & type == "ext") {
         cis <- round(data.frame(OR, mod.coef[, 2], or.low, or.up), digits)
         out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
         colnames(out.df) <- c(
-          "Rate ratio", "Std. Error", "Lower CI", "Upper CI",
+          "Rate ratio", "Std. Error", "CI_low", "CI_high",
           "Pr(>|z|)"
         )
       }
@@ -557,7 +557,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
         )
         out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
         colnames(out.df) <- c(
-          "Coefficient", "Std. Error", "Lower CI", "Upper CI",
+          "Coefficient", "Std. Error", "CI_low", "CI_high",
           "Pr(>|t|)"
         )
       }
@@ -573,7 +573,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
         )
         out.df <- data.frame(cis, round_pval(mod.coef[, 4]))
         colnames(out.df) <- c(
-          "Ratio", "Std. Error", "Lower CI", "Upper CI",
+          "Ratio", "Std. Error", "CI_low", "CI_high",
           "Pr(>|t|)"
         )
       }
@@ -586,6 +586,7 @@ glm_coef <- function(model, digits = 2, alpha = 0.05, labels = NULL, se_rob = FA
     tibble::rownames_to_column(out.df, var = "Parameter")
   }
 }
+
 
 #' Estimate R2 or Pseudo-R2 from regression models
 #'
